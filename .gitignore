@@ -1,21 +1,40 @@
-# Secrets and credentials
+# Local secrets; examples contain placeholders only
 .env
 .env.*
 !.env.example
 *.key
 *.pem
+*.p12
+*.pfx
+*.kdbx
+.pgpass
 
-# Python
+# Python and local tooling
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+.pytest_cache/
+.coverage
 
-# Logs
+# Runtime data, logs, backups and restoration artifacts
+/logs/
+/backups/
+/data/
+/runtime/
+/work/
 *.log
+*.log.[0-9]*
+*.log.gz
+*.bak
+*.dump
+*.gpg
 
-# Local data and backups
-data/
-backups/
-
-# AIS examination evidence
-evidence/
+# Personal examination evidence and local configuration
+/evidence/
+/captures/
+/screenshots/
+*.local
+*.local.*
+*.tmp
+*.swp
+*~
