@@ -1,0 +1,309 @@
+name: ais-lab
+
+services:
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    container_name: ais-prometheus
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    volumes:
+      - ./infrastructure/monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      management:
+        ipv4_address: 172.28.40.10
+  grafana:
+    build:
+      context: ./infrastructure/monitoring/grafana
+    image: ais-grafana:1.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    container_name: ais-grafana
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_ADMIN
+      - SETUID
+      - SETGID
+      - SETPCAP
+    environment:
+      GF_SECURITY_ADMIN_USER: ais_admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Grafana password required}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - ./infrastructure/monitoring/grafana/datasources.yml:/etc/grafana/provisioning/datasources/ais.yml:ro
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/monitoring/grafana/provisioning/dashboards.yml:/etc/grafana/provisioning/dashboards/ais.yml:ro
+      - ./infrastructure/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - ./infrastructure/monitoring/grafana/alerting/security-alerts.json:/etc/grafana/provisioning/alerting/security-alerts.json:ro
+    depends_on:
+      - prometheus
+      - loki
+    networks:
+      management:
+        ipv4_address: 172.28.40.20
+      admin-access:
+        ipv4_address: 172.28.50.20
+
+  loki:
+    image: grafana/loki:3.5.0
+    container_name: ais-loki
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - -config.file=/etc/loki/loki.yml
+    volumes:
+      - ./infrastructure/monitoring/loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    networks:
+      management:
+        ipv4_address: 172.28.40.30
+
+  alloy:
+    image: grafana/alloy:v1.10.0
+    container_name: ais-alloy
+    user: "473:473"
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    command:
+      - run
+      - --server.http.listen-addr=0.0.0.0:12345
+      - --storage.path=/var/lib/alloy
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./infrastructure/monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - ./logs:/var/log/ais:ro
+      - alloy-data:/var/lib/alloy
+    depends_on:
+      - loki
+    networks:
+      management:
+        ipv4_address: 172.28.40.40
+
+  database:
+    command:
+      - postgres
+      - -c
+      - hba_file=/etc/postgresql/pg_hba.conf
+      - -c
+      - logging_collector=on
+      - -c
+      - log_directory=/var/log/ais
+      - -c
+      - log_filename=postgresql-%Y-%m-%d.log
+      - -c
+      - log_connections=on
+      - -c
+      - log_disconnections=on
+      - -c
+      - log_statement=ddl
+      - -c
+      - log_file_mode=0640
+    build: ./infrastructure/database
+    image: ais-database:1.0
+
+    cap_add:
+      - NET_ADMIN
+    container_name: ais-database
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infrastructure/database/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+      - ./logs/postgresql:/var/log/ais
+    networks:
+      internal:
+        ipv4_address: 172.28.30.20
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  internal-app:
+    build:
+      context: ./infrastructure/internal-app
+    image: ais-internal-app:1.0
+    container_name: ais-internal-app
+    cap_add:
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - firewall
+    networks:
+      internal:
+        ipv4_address: 172.28.30.10
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    environment:
+      APP_DB_HOST: ${APP_DB_HOST}
+      APP_DB_PORT: ${APP_DB_PORT}
+      APP_DB_NAME: ${APP_DB_NAME}
+      APP_DB_USER: ${APP_DB_USER}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+    volumes:
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+      - ./logs/flask:/var/log/ais
+
+  dmz-web:
+    build:
+      context: ./infrastructure/dmz-web
+    image: ais-dmz-web:1.0
+    container_name: ais-dmz-web
+    cap_add:
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      - firewall
+    networks:
+      dmz:
+        ipv4_address: 172.28.20.10
+    volumes:
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+      - ./logs/nginx:/var/log/ais
+
+  firewall:
+    volumes:
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+      - ./logs/firewall:/var/log/ais
+
+    build:
+      context: ./infrastructure/firewall
+    image: ais-firewall:1.0
+    container_name: ais-firewall
+    cap_add:
+      - NET_ADMIN
+    sysctls:
+      net.ipv4.ip_forward: "1"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      external:
+        ipv4_address: 172.28.10.254
+      dmz:
+        ipv4_address: 172.28.20.254
+      internal:
+        ipv4_address: 172.28.30.254
+      management:
+        ipv4_address: 172.28.40.254
+      monitoring-transit:
+        ipv4_address: 172.28.60.254
+
+  audit-workstation:
+    build:
+      context: ./infrastructure/audit-workstation
+    image: ais-audit:1.0
+    container_name: ais-audit-workstation
+    cap_add:
+      - NET_ADMIN
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      external:
+        ipv4_address: 172.28.10.10
+    volumes:
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+
+  blackbox:
+    build: ./infrastructure/monitoring/blackbox
+    image: ais-blackbox:1.0
+    container_name: ais-blackbox
+    restart: unless-stopped
+
+    cap_add:
+      - NET_ADMIN
+
+    security_opt:
+      - no-new-privileges:true
+
+    volumes:
+      - ./security/network-hardening.sh:/opt/security/network-hardening.sh:ro
+      - ./security/drop-capabilities.sh:/opt/security/drop-capabilities.sh:ro
+
+    depends_on:
+      - firewall
+
+    networks:
+      management:
+        ipv4_address: 172.28.40.50
+      monitoring-transit:
+        ipv4_address: 172.28.60.50
+
+networks:
+
+  external:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.10.0/24
+
+  dmz:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.20.0/24
+
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.30.0/24
+
+  management:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 172.28.40.0/24
+
+  admin-access:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.50.0/24
+
+  monitoring-transit:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.60.0/24
+
+volumes:
+  postgres-data:
+  prometheus-data:
+  grafana-data:
+  loki-data:
+  alloy-data:

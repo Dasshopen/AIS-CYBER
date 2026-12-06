@@ -1,0 +1,35 @@
+local.file_match "ais_logs" {
+    path_targets = [
+        {
+            "__path__" = "/var/log/ais/nginx/*.log",
+            "service"  = "nginx",
+            "zone"     = "dmz",
+        },
+        {
+            "__path__" = "/var/log/ais/flask/*.log",
+            "service"  = "flask",
+            "zone"     = "internal",
+        },
+        {
+            "__path__" = "/var/log/ais/postgresql/*.log",
+            "service"  = "postgresql",
+            "zone"     = "internal",
+        },
+        {
+            "__path__" = "/var/log/ais/firewall/*.log",
+            "service"  = "firewall",
+            "zone"     = "security",
+        },
+    ]
+}
+
+loki.source.file "ais_logs" {
+    targets    = local.file_match.ais_logs.targets
+    forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+    endpoint {
+        url = "http://172.28.40.30:3100/loki/api/v1/push"
+    }
+}

@@ -1,0 +1,70 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["127.0.0.1:9090"]
+
+  - job_name: "loki"
+    static_configs:
+      - targets: ["172.28.40.30:3100"]
+
+  - job_name: "grafana"
+    static_configs:
+      - targets: ["172.28.40.20:3000"]
+
+  - job_name: "alloy"
+    static_configs:
+      - targets: ["172.28.40.40:12345"]
+
+  - job_name: "blackbox"
+    static_configs:
+      - targets: ["172.28.40.50:9115"]
+
+  - job_name: "blackbox-http"
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://172.28.20.10/"]
+        labels:
+          service: nginx
+
+      - targets: ["http://172.28.30.10:5000/health"]
+        labels:
+          service: flask
+
+      - targets: ["http://172.28.20.10/api/employees"]
+        labels:
+          service: application
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: 172.28.40.50:9115
+
+  - job_name: "blackbox-tcp"
+    metrics_path: /probe
+    params:
+      module: [tcp_connect]
+    static_configs:
+      - targets: ["172.28.30.20:5432"]
+        labels:
+          service: postgresql
+
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+
+      - source_labels: [__param_target]
+        target_label: instance
+
+      - target_label: __address__
+        replacement: 172.28.40.50:9115
