@@ -36,7 +36,7 @@ scrape_configs:
         labels:
           service: flask
 
-      - targets: ["http://172.28.20.10/api/employees"]
+      - targets: ["http://172.28.20.10/health/ready"]
         labels:
           service: application
 

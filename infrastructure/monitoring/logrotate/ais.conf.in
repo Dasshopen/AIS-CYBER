@@ -1,0 +1,16 @@
+"@PROJECT_DIR@/logs/nginx/access.log"
+"@PROJECT_DIR@/logs/nginx/error.log"
+"@PROJECT_DIR@/logs/flask/access.log"
+"@PROJECT_DIR@/logs/flask/error.log"
+"@PROJECT_DIR@/logs/firewall/firewall.log"
+{
+    daily
+    rotate 7
+    maxsize 10M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su root root
+}

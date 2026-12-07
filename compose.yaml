@@ -127,6 +127,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./infrastructure/database/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
@@ -163,7 +165,10 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+    secrets:
+      - api-token
     environment:
+      APP_API_TOKEN_FILE: /run/secrets/api-token
       APP_DB_HOST: ${APP_DB_HOST}
       APP_DB_PORT: ${APP_DB_PORT}
       APP_DB_NAME: ${APP_DB_NAME}
@@ -307,3 +312,7 @@ volumes:
   grafana-data:
   loki-data:
   alloy-data:
+
+secrets:
+  api-token:
+    file: ./runtime/secrets/api-token

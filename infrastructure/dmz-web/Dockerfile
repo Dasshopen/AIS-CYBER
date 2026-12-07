@@ -2,6 +2,8 @@ FROM nginx:stable-alpine
 
 RUN apk add --no-cache iproute2 iputils nftables setpriv
 
+RUN mkdir -p /etc/nginx/ais-training
+
 COPY index.html /usr/share/nginx/html/index.html
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY nftables.conf /etc/nftables.conf

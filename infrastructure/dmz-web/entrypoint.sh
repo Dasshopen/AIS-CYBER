@@ -1,6 +1,7 @@
 #!/bin/sh
 
 set -e
+umask 027
 
 ip route replace 172.28.10.0/24 via 172.28.20.254
 ip route replace 172.28.30.0/24 via 172.28.20.254

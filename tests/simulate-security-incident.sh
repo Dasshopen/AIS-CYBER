@@ -33,7 +33,7 @@ echo "========== APPLICATION AVAILABILITY =========="
 
 docker compose exec -T --user player audit-workstation \
     curl -fsS --max-time 5 \
-    http://172.28.20.10/api/employees
+    http://172.28.20.10/
 
 echo
 echo "========== SIMULATION COMPLETED =========="

@@ -62,20 +62,22 @@ for SERVICE in audit-workstation dmz-web internal-app database firewall; do
 
 done
 
-# Application availability test
-echo
-echo "========== APPLICATION =========="
-
-if docker compose exec -T --user player audit-workstation \
-    curl -fsS --max-time 10 \
-    http://172.28.20.10/api/employees; then
-
-    echo
-    pass "Application available"
-
+# Public portal and public API policy (post-migration only).
+if docker compose exec -T --user player audit-workstation curl -fsS --max-time 10 http://172.28.20.10/ >/dev/null; then
+    pass "Public corporate portal available"
 else
-    echo
-    fail "Application unavailable"
+    fail "Public portal unavailable"
+fi
+CODE=$(docker compose exec -T --user player audit-workstation curl -sS -o /dev/null -w '%{http_code}' --max-time 5 http://172.28.20.10/api/employees)
+if [ "$CODE" = 403 ]; then
+    pass "Employee API not exposed publicly"
+else
+    fail "Expected HTTP 403 for public employee API"
+fi
+if python3 tool/check-availability.py; then
+    pass "Four application probes successful"
+else
+    fail "Application availability probe failure"
 fi
 
 # Final report
