@@ -25,10 +25,18 @@ tar \
     infrastructure \
     security \
     documentation \
+    exercises \
+    training \
     tool \
     tests \
     README.md \
-    .gitignore
+    .gitignore \
+    .env.example \
+    compose.training.yaml \
+    CONTRIBUTING.md \
+    SECURITY.md \
+    LICENSE \
+    THIRD_PARTY_NOTICES.md
 
 echo "[INFO] Validating archive"
 

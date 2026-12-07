@@ -72,7 +72,7 @@ Application probes:
 |---|---|---|
 | Nginx | http://172.28.20.10/ | HTTP 200 |
 | Flask | http://172.28.30.10:5000/health | HTTP 200 |
-| Application | http://172.28.20.10/api/employees | HTTP 200 |
+| Application | http://172.28.20.10/health/ready | HTTP 200 |
 | PostgreSQL | 172.28.30.20:5432 | TCP connection |
 
 The up metric represents metric collection availability.
@@ -82,8 +82,13 @@ success or failure.
 
 The PostgreSQL TCP probe does not validate authentication.
 
-The employees endpoint provides an additional end-to-end
-application and database check.
+The readiness endpoint performs an end-to-end Nginx, Flask and PostgreSQL
+check with the limited application role, but returns no employee record. Nginx
+allows this exact route only from the firewall address produced by the
+existing restricted Blackbox SNAT. The public employee API is denied.
+
+This source change requires controlled recreation of Nginx, Flask and
+Prometheus before it describes the operational instance.
 
 ## 6. Centralized Logging
 

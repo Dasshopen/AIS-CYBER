@@ -30,6 +30,7 @@ The complete infrastructure recovery time has not been measured.
 | Loki | Cold volume backup |
 | Alloy | Cold volume backup |
 | Environment secrets | GPG AES-256 encryption |
+| API service token | Separate manual GPG AES-256 encryption |
 
 ## 4. Backup Scripts
 
@@ -42,6 +43,7 @@ The complete infrastructure recovery time has not been measured.
 | backup-all.sh | Centralized backup execution |
 | verify-backups.sh | SHA-256 integrity verification |
 | backup-retention.sh | Backup retention management |
+| backup-api-token.sh | Manual encrypted API-token backup |
 
 All scripts are located in the tool directory.
 
@@ -59,6 +61,10 @@ All scripts are located in the tool directory.
 
 PostgreSQL global backups contain password verifiers
 and must be treated as confidential.
+
+The API-token backup is deliberately manual because GnuPG needs an
+operator-controlled passphrase. Existing scheduled services are not changed
+and do not silently prompt for that passphrase.
 
 ## 6. Backup Scheduling
 
@@ -211,6 +217,8 @@ Validation: successful AES-256 encryption and decryption.
 - Docker administration access remains highly privileged.
 - Incomplete monitoring backups may require manual cleanup.
 
+- The new API-token recovery path has not yet been tested.
+
 ## 14. Final Validation
 
 Backup and recovery procedures have been successfully
@@ -218,3 +226,5 @@ demonstrated within the tested laboratory scope.
 
 Production data and services were preserved during
 isolated recovery tests.
+
+New source files and the API token require a future authorized recovery test.

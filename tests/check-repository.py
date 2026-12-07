@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Static repository contract checks; does not start Docker resources."""
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def compose(*files, profile=None):
+    command = ["docker", "compose"]
+    for path in files:
+        command += ["-f", str(ROOT / path)]
+    if profile:
+        command += ["--profile", profile]
+    command += ["config", "--format", "json"]
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    if result.returncode:
+        raise AssertionError("Compose configuration failed")
+    return json.loads(result.stdout)
+
+
+def check_compose():
+    base = compose("compose.yaml")
+    assert set(base["services"]) == {
+        "prometheus", "grafana", "loki", "alloy", "database",
+        "internal-app", "dmz-web", "firewall", "audit-workstation", "blackbox",
+    }
+    assert set(base["networks"]) == {
+        "external", "dmz", "internal", "management",
+        "admin-access", "monitoring-transit",
+    }
+    assert base["networks"]["management"]["internal"] is True
+    assert base["services"]["grafana"]["ports"][0]["host_ip"] == "127.0.0.1"
+    assert "api-token" in base["secrets"]
+    assert all("/training/" not in str(volume)
+               for volume in base["services"]["dmz-web"].get("volumes", []))
+
+    training = compose(
+        "compose.yaml", "compose.training.yaml", profile="database-training"
+    )
+    database = training["services"]["training-db"]
+    assert database["network_mode"] == "none"
+    assert not database.get("ports")
+    assert database["cap_drop"] == ["ALL"]
+    assert "/var/lib/postgresql/data" in " ".join(database["tmpfs"])
+
+
+def check_generated_configuration():
+    dashboard = json.loads((ROOT / "infrastructure/monitoring/grafana/"
+                            "dashboards/security-operations.json").read_text())
+    alerts = json.loads((ROOT / "infrastructure/monitoring/grafana/"
+                         "alerting/security-alerts.json").read_text())
+    assert len(dashboard["panels"]) == 17
+    assert sum(len(group["rules"]) for group in alerts["groups"]) == 5
+    prometheus = (ROOT / "infrastructure/monitoring/prometheus/"
+                  "prometheus.yml").read_text()
+    assert "http://172.28.20.10/health/ready" in prometheus
+    assert "/api/employees" not in prometheus
+
+
+def check_exercises():
+    roots = sorted((ROOT / "exercises").glob("[0-9][0-9]-*"))
+    assert len(roots) == 5
+    for exercise in roots:
+        for name in ("README.md", "hints.md", "solution.md"):
+            assert (exercise / name).is_file()
+        public = (exercise / "README.md").read_text() + (exercise / "hints.md").read_text()
+        flags = set(re.findall(r"AIS\{[^}]+\}", public))
+        assert flags <= {"AIS{meaningful_flag_name}"}
+        assert re.search(r"AIS\{[^}]+\}", (exercise / "solution.md").read_text())
+
+
+def check_local_links():
+    missing = []
+    for document in list(ROOT.rglob("*.md")):
+        if any(part in {".git", "backups", "logs", "evidence", "runtime"} for part in document.parts):
+            continue
+        for target in re.findall(r"\[[^]]*\]\(([^)]+)\)", document.read_text()):
+            target = target.strip("<>").split("#", 1)[0]
+            if not target or re.match(r"^[a-z]+://", target):
+                continue
+            if not (document.parent / target).resolve().exists():
+                missing.append(f"{document.relative_to(ROOT)} -> {target}")
+    assert not missing, "Missing local links: " + ", ".join(missing)
+
+
+if __name__ == "__main__":
+    try:
+        check_compose()
+        check_generated_configuration()
+        check_exercises()
+        check_local_links()
+    except (AssertionError, KeyError, ValueError) as error:
+        print("FAIL:", error, file=sys.stderr)
+        raise SystemExit(1)
+    print("PASS: repository contracts, documentation links and exercise layout")
