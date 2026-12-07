@@ -1,0 +1,33 @@
+# Operator opt-in only. Does not alter any reference network or firewall rule.
+services:
+  dmz-web:
+    volumes:
+      - ./training/web/nginx-training.conf:/etc/nginx/ais-training/resources.conf:ro
+      - ./training/web/public:/srv/ais-training:ro
+  audit-workstation:
+    volumes:
+      - ./runtime/training/case:/home/player/case:ro
+      - ./runtime/training/results:/opt/ais-results:ro
+  training-db:
+    profiles: [database-training]
+    build: ./training/database
+    image: ais-training-db:1.0
+    container_name: ais-training-db
+    network_mode: none
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID]
+    environment:
+      POSTGRES_USER: training_admin
+      POSTGRES_DB: aegis_training
+      POSTGRES_INITDB_ARGS: "--auth-local=scram-sha-256 --auth-host=scram-sha-256"
+    tmpfs:
+      - /var/lib/postgresql/data:rw,noexec,nosuid
+      - /run/private:rw,noexec,nosuid
+    command: [postgres, -c, "listen_addresses=", -c, log_statement=none]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+      start_period: 5s
