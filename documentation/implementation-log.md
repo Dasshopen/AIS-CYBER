@@ -50,3 +50,38 @@ within Aegis Industries without weakening reference mode.
 
 No training mount or database was activated. Full player journeys, live NFLOG
 format, image build and database capability inspection remain pending.
+
+## D - Controlled migration and operational validation
+
+Performed by Codex with explicit owner authorization on 2026-12-07.
+
+- Captured the ten-container baseline, probes, targets, dashboard, alert rules,
+  logs, database fingerprint and current image references.
+- Created protected pre-migration, database, configuration and monitoring
+  backups; verified SHA-256 integrity and preserved rollback images.
+- Generated a separate application token without overwriting existing secrets.
+- Built and recreated Flask and Nginx; recreated Prometheus with the readiness
+  probe. No reference volume was deleted and PostgreSQL was not reset.
+- Validated public denial, internal token behavior, readiness, least privilege,
+  four probes, nine targets, 17 panels, four log services, NFLOG and 23 network
+  controls.
+- Triggered and recovered all five Grafana alerts using controlled local events.
+
+The first cold-backup restart encountered a stale Docker Desktop WSL bind-mount
+identifier for Loki. The four monitoring containers were recreated with their
+existing volumes. A later cold monitoring backup completed and restarted all
+services successfully.
+
+`tool/check-availability.py` was corrected to match the four current
+service/instance pairs so retained Prometheus series cannot create a migration
+false positive.
+
+Training mode was enabled and every mission was completed from the intended
+player context. Segmentation validation used real Nginx markers and matching
+NFLOG fields. The temporary database had network `none`, no persistent mount,
+and denied write/private/admin operations. The SOC case regenerated with the
+same checksums.
+
+The SOC documentation recommended Python, but the audit image lacked it.
+`python3` was added to the audit Dockerfile with a contract test. The image
+was rebuilt and the audit container recreated in reference mode.

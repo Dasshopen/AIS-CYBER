@@ -55,6 +55,12 @@ class ScenarioTests(unittest.TestCase):
     def test_invalid_submission_type(self): self.assertFalse(soc_valid([]))
 
 
+class PlayerImageTests(unittest.TestCase):
+    def test_soc_analysis_tool_is_installed(self):
+        dockerfile=(ROOT/'infrastructure/audit-workstation/Dockerfile').read_text()
+        self.assertIn('    python3 \\\n',dockerfile)
+
+
 class InstallerTests(unittest.TestCase):
     def test_existing_env_preserved(self):
         with tempfile.TemporaryDirectory() as d,patch.object(aisctl,'ROOT',Path(d)),patch.object(aisctl,'preflight'):

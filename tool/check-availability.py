@@ -5,9 +5,18 @@ r=subprocess.run(['docker','compose','exec','-T','prometheus','wget','-qO-',
 try:
     data=json.loads(r.stdout)
     results=data['data']['result']
-    valid=r.returncode==0 and data['status']=='success' and len(results)==4
-    valid=valid and {x['metric']['service'] for x in results}=={'nginx','flask','application','postgresql'}
-    valid=valid and all(x['value'][1]=='1' for x in results)
+    expected={
+        'nginx':'http://172.28.20.10/',
+        'flask':'http://172.28.30.10:5000/health',
+        'application':'http://172.28.20.10/health/ready',
+        'postgresql':'172.28.30.20:5432',
+    }
+    current=[
+        item for item in results
+        if expected.get(item['metric'].get('service'))==item['metric'].get('instance')
+    ]
+    valid=r.returncode==0 and data['status']=='success' and len(current)==4
+    valid=valid and all(item['value'][1]=='1' for item in current)
 except (ValueError,KeyError,TypeError): valid=False
 print('PASS: 4/4 current application probes' if valid else 'FAIL: expected four successful application probes')
 sys.exit(0 if valid else 1)
