@@ -9,9 +9,10 @@ training missions extend it without weakening the reference configuration.
 > migration are complete on the active local AIS instance. The employee API is
 > protected, all five player journeys and reset mechanisms were validated, and
 > the ten-container platform was returned to secure reference mode. Final
-> checks passed: 19 training/installer tests, 10 Flask tests, 23 network
-> controls, four Blackbox probes and a 106-file publication review with zero
-> reported issues. A clean installation on a separate Docker engine has not
+> checks passed: 19 training/installer tests, 10 Flask tests, 11 interactive
+> launcher tests, 23 network controls, four Blackbox probes and a 108-file
+> publication review with zero reported issues. A clean installation on a
+> separate Docker engine has not
 > been executed and is not claimed as validated.
 
 ## Business context
@@ -83,12 +84,15 @@ See [security architecture](documentation/security-architecture.md) and
 Requirements: Linux, or Windows 11 with WSL2 and Docker Desktop; Docker Engine;
 Docker Compose; Python 3; Git; `tar`, `sha256sum` and `flock`.
 
+`aegis.py` is the recommended entry point after installation:
+
 ```bash
 git clone <repository-url> AIS
 cd AIS
 python3 tool/aisctl.py install
 python3 tool/aisctl.py install --apply
 python3 tool/aisctl.py verify
+python3 aegis.py
 ```
 
 The first install command performs a dry preflight. The applied installation
@@ -100,6 +104,28 @@ deployment.
 The installer and Compose contracts are statically and unit tested, but the
 complete clean-install workflow against a separate, empty Docker engine and
 fresh PostgreSQL volume has not been executed.
+
+### Interactive launcher
+
+Run `python3 aegis.py` from the repository root to open the ANSI operator
+console. It provides the five existing missions, laboratory status, controlled
+training-mode lifecycle actions, scoped resets and project documentation.
+Set the standard `NO_COLOR` environment variable to disable colors.
+
+The launcher delegates to the existing `tool/aisctl.py` and
+`tool/training.py` controls; it does not duplicate exercise logic. Mission
+shells use the real non-root player environment. Exercise 04 opens its
+dedicated networkless PostgreSQL training environment, while Exercises 03 and
+05 use their existing validators.
+
+The operator account must be able to run Docker commands. The launcher asks
+for confirmation before an action can recreate a service, change training
+mode or discard scoped training data. Reading documentation and leaving menus
+do not change the infrastructure. Press `Ctrl+C` to interrupt a running
+command or return safely from a menu.
+
+For automation and troubleshooting, the documented command-line tools remain
+available directly.
 
 ## Training missions
 
