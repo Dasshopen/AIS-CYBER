@@ -53,7 +53,11 @@ The first attempted shell-syntax loop was altered by PowerShell command
 substitution and did not run. It is excluded from evidence. A subsequent
 `find ... -exec bash -n` command passed.
 
-## Not executed
+## Historical gaps before Phase D
+
+The following items had not been executed when the Phase C source review was
+recorded. The Phase D section below supersedes the items subsequently validated
+on the active local instance.
 
 - image builds for the modified application, Nginx, reference database or
   teaching database;
@@ -71,7 +75,7 @@ No independent Docker engine was identified. The available `default` Unix
 socket and `desktop-linux` Windows pipe both refer to Docker Desktop. Starting
 a second Compose project on either would not provide the required isolation.
 
-## Acceptance status
+## Historical acceptance status before Phase D
 
 | Area | Status |
 |---|---|
@@ -82,7 +86,7 @@ a second Compose project on either would not provide the required isolation.
 | D full validation | Pending independent engine and migration authorization |
 | E publication readiness | Documentation in progress; no push/publication |
 
-## Known validation limitations
+## Historical validation limitations before Phase D
 
 - secret scanning is heuristic and requires manual review;
 - Compose resolution does not build an image or validate runtime ownership;
@@ -95,7 +99,7 @@ a second Compose project on either would not provide the required isolation.
 - MIT applies to original project files; transitive image licenses require
   release-time SBOM review.
 
-## Next authorized validations
+## Historical next validations before Phase D
 
 On an independent engine: build all images, install from a fresh checkout,
 verify bootstrap data and permissions, execute all player missions, reset
@@ -175,3 +179,65 @@ test, built and verified as Python 3.14 under the player account.
 | Area | Status |
 |---|---|
 | C1 protected baseline | Complete |
+| C2 reproducible source and installer controls | Source/static/unit checks complete; active-instance components built; independent clean installation not executed |
+| C3 employee API protection | Complete; migrated and operationally validated |
+| C4 professional training extension | Complete; five player journeys, flags, validators and resets validated |
+| D operational migration and validation | Complete in the authorized active-instance scope |
+| Publication readiness | Documentation and heuristic publication checks complete; local documentation commit complete; no push |
+
+## Definitive executed evidence
+
+The following results were produced by commands actually executed in the stated
+scope:
+
+| Evidence | Final result |
+|---|---|
+| Training/installer unit tests | PASS, 19 tests |
+| Flask authentication/readiness unit tests | PASS, 10 tests in a read-only networkless helper |
+| Network hardening and public API checks | PASS, 23/23 |
+| Current Blackbox probes | PASS, 4/4 |
+| Prometheus targets | PASS, 9/9 |
+| Grafana dashboard and rules | PASS, 17 panels and 5 rules |
+| Functional alert firing/recovery | PASS, all 5 rules |
+| Player missions | PASS, 5/5 from intended player contexts |
+| Mission reset mechanisms | PASS, session metadata, ephemeral DB and synthetic case |
+| Employee API migration | PASS, public denial and authenticated internal access |
+| PostgreSQL preservation | PASS, five rows and fingerprint unchanged |
+| Return to secure reference mode | PASS, ten containers and no temporary training DB/mounts |
+| Repository contracts and local links | PASS |
+| Publication candidate review | PASS, 106 files and 0 heuristic issues |
+
+The 19 training tests include the audit-image Python contract added after the
+SOC player journey exposed the missing runtime tool. The 10 Flask tests used
+the application image only for dependencies and did not access operational
+volumes or networks.
+
+## Tests not executed
+
+- A complete clean installation from a fresh checkout on an independent Docker
+  engine.
+- Bootstrap and ownership validation against a new empty PostgreSQL volume as
+  part of that independent installation.
+- A complete uninstall/reinstall cycle retaining volumes on an independent
+  engine.
+- Off-site backup transfer and restoration.
+- A timed end-to-end recovery of the complete infrastructure; the global RTO
+  was not measured.
+- Internal HTTP transport-encryption validation, because V1 does not implement
+  TLS between services.
+
+These omissions do not invalidate the active-instance migration, but they
+remain unvalidated release and resilience scenarios.
+
+## Remaining technical limitations
+
+- The independent clean-install workflow is not fully validated.
+- Internal service-to-service HTTP is unencrypted.
+- Flask and PostgreSQL share the INTERNAL network. Their traffic bypasses the
+  inter-zone firewall and depends on SCRAM, `pg_hba.conf` and database grants.
+- Backups are local; no off-site copy or complete 3-2-1 strategy was validated.
+- The global recovery time was not measured, so the 30-minute RTO is a target.
+- Publication and secret checks are heuristic and require manual review.
+- Image tags and the Kali package repository do not provide full bit-for-bit
+  build reproducibility.
+- Release-time SBOM and transitive-license review remain necessary.

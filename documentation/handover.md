@@ -2,13 +2,15 @@
 
 **État relevé :** 7 décembre 2026
 **Projet :** `/home/Dassh/projects/AIS` (Kali WSL2)
-**Branche / HEAD :** `main` / `1fb96c4`
+**Dernier commit fonctionnel :** `8a2c34b feat: complete Phase D validation and training`
 
 Ce rapport permet à un autre agent IA local de reprendre au point exact d'interruption, sans recommencer l'audit ni la conception validés. Il ne contient aucun secret. Ne jamais afficher le jeton applicatif, les mots de passe ou `.env`.
 
-## Mise à jour finale du 7 décembre 2026
+## Final Project Status
 
-Cette section remplace l'état d'interruption historique décrit plus bas.
+Les phases C et D sont terminées dans leur périmètre explicitement validé sur
+l'instance AIS locale. Cette section présente l'état de référence à utiliser ;
+la section historique conserve ensuite les étapes, incidents et décisions.
 
 - **Mode actuel : sécurisé.**
 - Les dix conteneurs de référence sont `running`.
@@ -20,6 +22,7 @@ Cette section remplace l'état d'interruption historique décrit plus bas.
 - Les cinq flags, validateurs et mécanismes de reset ont été vérifiés.
 - La régression finale a réussi : réseau 23/23, sondes 4/4.
 - Les tests finaux ont réussi : 19 pédagogiques, 10 Flask isolés, contrats dépôt, 106 candidats de publication sans incident.
+- Les données PostgreSQL et les cinq collaborateurs fictifs ont été conservés.
 
 | Exercice | Résultat final | Reset |
 |---|---|---|
@@ -35,19 +38,34 @@ poste d'audit, un test de contrat a été ajouté, l'image `ais-audit:1.0` a ét
 reconstruite et le conteneur recréé en mode sécurisé. Le joueur dispose
 maintenant de Python 3.14.
 
-État source non commité attendu :
+Limitations restantes :
 
-- `tool/check-availability.py` : filtre des quatre séries Prometheus courantes ;
-- `infrastructure/audit-workstation/Dockerfile` : ajout de `python3` ;
-- `tests/test_training.py` : test de présence de l'outil SOC ;
-- documentation Phase D mise à jour, dont ce fichier.
+- installation vierge indépendante non intégralement validée ;
+- communications HTTP internes non chiffrées ;
+- Flask et PostgreSQL dans le même réseau INTERNAL, sans filtrage interzone
+  entre eux ;
+- sauvegardes locales sans copie hors site validée ;
+- RTO global non mesuré ;
+- contrôles de publication/secrets heuristiques et revue SBOM/licences restant
+  à effectuer avant une publication.
 
-Le seul travail restant est la revue du diff, le contrôle d'absence de secrets
-et la création d'un commit Phase D. Aucun push ne doit être effectué sans
-autorisation explicite. Les sections historiques ci-dessous restent utiles
-pour la chronologie, les incidents, les sauvegardes et les commandes exécutées.
+Prochaines étapes avant publication GitHub :
 
-## 1. Situation actuelle
+1. effectuer une dernière revue manuelle des secrets et licences tierces ;
+2. vérifier les métadonnées et la visibilité du futur dépôt GitHub ;
+3. ne pousser qu'après autorisation explicite du propriétaire.
+
+Les détails chronologiques, difficultés, corrections et décisions techniques
+sont conservés dans la section historique ci-dessous.
+
+## Historical Record — état au moment de l'interruption
+
+Les informations ci-dessous constituent un instantané antérieur au commit
+`8a2c34b`. Elles sont conservées pour la soutenance AIS. Lorsqu'elles
+mentionnent un mode pédagogique ou des validations en attente, elles ne
+décrivent pas l'état opérationnel final.
+
+### 1. Situation actuelle à l'époque
 
 La Phase C est terminée et commitée. La migration Phase D de Flask, Nginx et Prometheus est appliquée et validée. PostgreSQL et les cinq collaborateurs ont été conservés. Les images de retour arrière existent.
 
@@ -64,7 +82,7 @@ Le mode pédagogique a ensuite été activé. Les ressources et 400 événements
 
 Après ce rapport, `documentation/handover.md` est également non commité.
 
-## 2. Périmètre à préserver
+### 2. Périmètre à préserver
 
 - Aegis Industries : PME industrielle/ingénierie d'environ 50 personnes.
 - Six réseaux et dix conteneurs de référence.
@@ -76,7 +94,7 @@ Après ce rapport, `documentation/handover.md` est également non commité.
 - Ne pas exposer secrets ou données personnelles.
 - Limiter Docker au projet `ais-lab`.
 
-## 3. Phase C terminée
+### 3. Phase C terminée
 
 - Référence Git de l'infrastructure préexistante et exclusions sûres.
 - Plateforme reproductible : `.env.example`, cinq collaborateurs, images PostgreSQL/Flask/Nginx.
@@ -88,9 +106,9 @@ Après ce rapport, `documentation/handover.md` est également non commité.
 - Cycle pédagogique complet : prepare/enable/start/validate/reset/disable.
 - Énoncés, indices, solutions et documentation métier/technique.
 
-## 4. Phase D terminée
+### 4. Phase D terminée
 
-### Sauvegarde et référence
+#### Sauvegarde et référence
 
 Avant migration : dix conteneurs, quatre sondes réussies, neuf cibles `up`, cinq règles Grafana, 17 panneaux, journaux et NFLOG, empreinte PostgreSQL `5|4998ec1dea9212387d98be9a09617ada`.
 
@@ -102,7 +120,7 @@ Rollback conservé :
 - `ais-dmz-web:rollback-20261207t014341z` — `edf543c3ad93`
 - `prom/prometheus:ais-rollback-20261207t014341z` — `63805ebb8d2b`
 
-### Migration
+#### Migration
 
 - Secret créé sous `runtime/secrets/api-token`, secrets existants non écrasés.
 - Flask actif : `sha256:4aba8d7a38f2bff4dcec35f3978f5dd67c53d63a500e4e2d9765c5f6b7d147db`.
@@ -110,7 +128,7 @@ Rollback conservé :
 - Flask, Nginx et Prometheus recréés de façon contrôlée.
 - Aucun volume supprimé ; PostgreSQL non réinitialisé ; cinq collaborateurs conservés.
 
-### Validation réussie
+#### Validation réussie
 
 - Portail `200` ; API publique `403` ; disponibilité publique `403`.
 - Flask externe direct bloqué.
@@ -130,7 +148,7 @@ Rollback conservé :
 - Vérification : 15 jeux valides, 0 invalide.
 - Reprise finale : 4/4 sondes et dix conteneurs actifs.
 
-### Alertes réellement déclenchées
+#### Alertes réellement déclenchées
 
 - `WebReconnaissance` par plus de quatre 404.
 - `UnauthorizedNetworkAccess` par flux interzone interdit.
@@ -140,7 +158,7 @@ Rollback conservé :
 
 Les services ont été restaurés et les alertes de disponibilité résolues.
 
-### Mode pédagogique activé
+#### Mode pédagogique activé
 
 - `training.py prepare --apply`
 - 400 événements SOC générés
@@ -148,7 +166,7 @@ Les services ont été restaurés et les alertes de disponibilité résolues.
 - Nginx et poste d'audit recréés avec `compose.training.yaml`
 - dix conteneurs conservés
 
-## 5. Commits
+### 5. Commits
 
 1. `05c8927 chore: protect local AIS data before baseline import`
 2. `f78d4b4 chore: record pre-existing AIS infrastructure baseline`
@@ -158,13 +176,13 @@ Les services ont été restaurés et les alertes de disponibilité résolues.
 
 Aucun commit Phase D ni push.
 
-## 6. Fichiers créés et modifiés
+### 6. Fichiers créés et modifiés
 
-### `05c8927`
+#### `05c8927`
 
 Modifié : `.gitignore`.
 
-### `f78d4b4`
+#### `f78d4b4`
 
 Ajoutés :
 
@@ -183,23 +201,23 @@ Ajoutés :
 - `tests/{check-network-hardening.sh,simulate-security-incident.sh}`
 - `tool/backup-*.sh`, `generate-alerts.py`, `generate-dashboard.py`, `postgresql-log-retention.sh`, `verify-backups.sh`
 
-### `89f8e39`
+#### `89f8e39`
 
 Créés : `.env.example`, `database/init/10-corporate.sh`, `internal-app/api_auth.py`, modèle logrotate, `tests/test_application.py`, `tool/{aisctl.py,backup-api-token.sh,check-availability.py,render-host-config.py}`.
 
 Modifiés : `compose.yaml`, sources/Dockerfiles PostgreSQL-Flask-Nginx, Prometheus, tests réseau/incident. `logrotate/ais.conf` remplacé par le modèle `.in`.
 
-### `e3cf4aa`
+#### `e3cf4aa`
 
 Créés : `compose.training.yaml`, `exercises/README.md`, les 15 fichiers README/indices/solution des exercices, `tests/test_training.py`, `tool/{generate-soc.py,training.py,training_evidence.py}`, `training/database/`, `training/web/nginx-training.conf`, `robots.txt` et ressources `legacy/`.
 
-### `1fb96c4`
+#### `1fb96c4`
 
 Créés : `CONTRIBUTING.md`, `LICENSE`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md`, documentation company-context/implementation-log/installation/migration-plan/operations/security-architecture/validation, `tests/check-repository.py`, `tool/check-publication.py`.
 
 Modifiés : `README.md`, documentation sauvegarde/supervision/réseau/exigences, `tool/backup-configuration.sh`.
 
-### Phase D non commitée
+#### Phase D non commitée
 
 - `tool/check-availability.py` : filtre exactement les quatre couples service/instance actuels pour ignorer les anciennes séries Prometheus.
 - `documentation/handover.md` : ce rapport.
@@ -209,7 +227,7 @@ Scripts hors dépôt dans `C:\Users\andyp\Documents\Codex\2026-12-06\files-paste
 
 `check_db_hba.sh`, `enable_training.sh`, `phase_d_check.sh`, `post_migration_backup.sh`, `query_ais_alerts.py`, `test_exercises_01_02.sh`, `trigger_application_alert.sh`, `trigger_availability_alerts.sh`, `trigger_db_alert.sh`, `trigger_log_alerts.sh`.
 
-## 7. Dix conteneurs actuels
+### 7. Dix conteneurs actuels
 
 | Conteneur | État | Santé | Mode |
 |---|---|---|---|
@@ -226,7 +244,7 @@ Scripts hors dépôt dans `C:\Users\andyp\Documents\Codex\2026-12-06\files-paste
 
 Nginx et le joueur ont les labels `compose.yaml,compose.training.yaml` et les montages pédagogiques. Mode global : **pédagogique**.
 
-## 8. API et sauvegardes
+### 8. API et sauvegardes
 
 Migration API : **appliquée et fonctionnelle**. Preuve principale : `backups/migration/20261207T014341Z/secure-validation.json`.
 
@@ -243,14 +261,14 @@ Sauvegardes à préserver :
 
 D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas tous été analysés dans cette session. Ne rien supprimer. Vérifier avant restauration. Archive GPG sous `backups/secrets/20261206T211423Z` : ne pas ouvrir sans autorisation/phrase secrète.
 
-## 9. Tests
+### 9. Tests
 
-### Réussis
+#### Réussis
 
 - Phase C : 18 tests installateur/entraînement, 10 Flask, Compose/Nginx, publication de 105 candidats, aucun secret/runtime suivi.
 - Phase D : construction images, 10 Flask dans la nouvelle image, Nginx, recréation contrôlée, réseau 23/23, API, 4/4 sondes, 9/9 collectes, 17 panneaux, 5/5 alertes réellement déclenchées, quatre journaux Loki, NFLOG, capacités, DB inchangée, 15 sauvegardes valides/0 invalide.
 
-### Échoués ou non concluants
+#### Échoués ou non concluants
 
 1. Premier `backup-all.sh` : code 1 au redémarrage Loki (montage WSL obsolète), mais archives créées. Correction : recréation limitée supervision ; nouvelle sauvegarde réussie.
 2. Grand script validation : sortie tronquée, JSON sauvegardé.
@@ -261,7 +279,7 @@ D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas 
 7. Erreurs de guillemets PowerShell avant exécution ; scripts auxiliaires utilisés.
 8. Exercice 01 : deux scans interrompus, aucun résultat final.
 
-### Non exécutés
+#### Non exécutés
 
 - Cinq parcours joueurs complets.
 - Indices, flags, corrections, validateurs et resets.
@@ -269,7 +287,7 @@ D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas 
 - Mise à jour finale validation/implementation-log.
 - Commit Phase D et push éventuel.
 
-## 10. Exercices
+### 10. Exercices
 
 | Exercice | Préparé | Validé joueur | Flag | Reset |
 |---|---:|---:|---:|---:|
@@ -279,7 +297,7 @@ D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas 
 | 04 Base | sources prêtes, conteneur non démarré | non | non | non |
 | 05 SOC | oui, 400 événements | non | non | non |
 
-## 11. Problèmes et corrections
+### 11. Problèmes et corrections
 
 - Montage WSL Docker obsolète : conteneurs supervision recréés sans toucher aux volumes.
 - Séries Prometheus historiques : correction non commitée de `check-availability.py`.
@@ -287,11 +305,11 @@ D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas 
 - Auth DB : essais depuis le vrai Flask avec `psycopg2`.
 - Nmap filtré : tentative `-T4 --max-retries 0 --min-rate 1000`, toujours interrompue.
 
-## 12. Blocage Daybreak Blue
+### 12. Blocage Daybreak Blue
 
 Une commande WSL de contrôle des capacités a été refusée une fois avant exécution car le réviseur automatique avait atteint sa limite d'usage. Ce n'était pas une conclusion de sécurité ; rien n'a été exécuté ou modifié. Une reprise autorisée a ensuite réussi. Aucun blocage actif.
 
-## 13. Dernière opération
+### 13. Dernière opération
 
 ```bash
 docker compose exec -T --user player audit-workstation \
@@ -301,7 +319,7 @@ docker compose exec -T --user player audit-workstation \
 
 Lancées par `work/test_exercises_01_02.sh`, la session n'a pas produit de résultat final. À la demande de passation, elle a été arrêtée par `Ctrl-C`, code 1. Aucun flag ; exercice 01 non validé.
 
-## 14. Prochaines étapes exactes
+### 14. Prochaines étapes exactes
 
 1. Lire les fichiers de la section 15 ; contrôler seulement `git status`, `docker compose ps`, labels pédagogiques et diff `check-availability.py`.
 2. Exercice 01 : joueur non root, scan autorisé `172.28.20.10:1-10000` avec délai maximal ; identifier service/HTTP, en-têtes et flag ; vérifier indices/solution.
@@ -349,9 +367,9 @@ Lancées par `work/test_exercises_01_02.sh`, la session n'a pas produit de résu
 
 Ne pas répéter les tests d'alertes avec interruption si les preuves de ce rapport sont acceptées.
 
-## 15. À consulter avant reprise
+### 15. À consulter avant reprise
 
-### Documentation, dans l'ordre
+#### Documentation, dans l'ordre
 
 1. `documentation/handover.md`
 2. `documentation/migration-plan.md`
@@ -366,7 +384,7 @@ Ne pas répéter les tests d'alertes avec interruption si les preuves de ce rapp
 11. `documentation/requirements.md`
 12. `README.md`, `SECURITY.md`
 
-### Scripts/configurations
+#### Scripts/configurations
 
 - `compose.yaml`, `compose.training.yaml`
 - `tool/aisctl.py`, `training.py`, `training_evidence.py`
