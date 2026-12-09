@@ -30,10 +30,34 @@ MANAGEMENT uses Docker `internal: true`. Grafana is attached to
 ADMIN-ACCESS and publishes only `127.0.0.1:3000`. Blackbox is dual-homed on
 MANAGEMENT and MONITORING-TRANSIT.
 
-## 4. Security Principles
+The corporate portal is published separately on `127.0.0.1:8080`. This
+binding belongs to the firewall container, not the DMZ Nginx container.
+
+## 4. Local Corporate Portal Path
+
+The browser path is:
+
+```text
+Windows or Kali WSL2 browser
+  -> 127.0.0.1:8080 (Docker host-only publication)
+  -> firewall container TCP/8080
+  -> nftables prerouting DNAT to 172.28.20.10:80
+  -> nftables default-deny FORWARD chain
+  -> Nginx in the DMZ
+```
+
+The dedicated forwarding rule requires conntrack DNAT status and the exact
+Nginx destination and port. Postrouting SNAT to the DMZ firewall address keeps
+the reverse path inside the stateful firewall when Docker selects a DMZ
+endpoint for the published port. The host binding is loopback-only and is not
+an Internet exposure.
+
+
+## 5. Security Principles
 
 - stateful default-deny inter-zone forwarding;
 - external access limited to Nginx TCP/80;
+- local browser access limited to firewall-published TCP/8080 and DNAT to Nginx;
 - Nginx access to Flask TCP/5000;
 - restricted Blackbox HTTP and TCP probes;
 - SNAT limited to approved monitoring probes;
@@ -44,21 +68,27 @@ Flask and PostgreSQL share INTERNAL. Their traffic does not traverse the
 inter-zone firewall, so SCRAM, `pg_hba.conf` and table grants are required
 independent controls.
 
-## 5. Network Validation
+## 6. Network Validation
 
 The fresh installer checks existing Docker networks and host routes for overlap
 before creating any AIS resource. An existing AIS deployment causes the
 installer to refuse rather than guess ownership.
 
-The pre-implementation deployment passed its 21-control hardening script.
-After migration the revised test adds public API denial and four-probe
-verification, so its actual new total must be recorded instead of reusing
-21/21.
+The Phase D deployment passed all 23 controls in the current hardening script.
+Portal validation additionally confirmed HTTP 200 from Windows and Kali WSL2,
+non-zero nftables DNAT, FORWARD and SNAT counters, public API denial, and four
+successful Blackbox probes.
 
-## 6. Training
+Secure Mode and Training Mode returned identical portal and stylesheet
+SHA-256 values. Secure Mode returned 404 for the training paths and exposed no
+training header. Training Mode restored the existing paths, hints, headers and
+flags without changing the six-network topology.
 
-Web training resources use the existing DMZ service and firewall path. No
-network or firewall rule is added. Exercise 03 validates real Nginx markers
+## 7. Training
+
+Web training resources use the existing DMZ service and firewall path. The
+training override adds no network or firewall rule. Exercise 03 validates real
+Nginx markers
 and NFLOG denials from the audit workstation.
 
 The optional PostgreSQL teaching container uses `network_mode: none`, has no

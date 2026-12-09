@@ -10,12 +10,14 @@ import pydoc
 import subprocess
 import sys
 from typing import Callable, Iterable, Sequence, TextIO
+import webbrowser
 
 
 ROOT = Path(__file__).resolve().parent
 AISCTL = ROOT / "tool" / "aisctl.py"
 TRAINING = ROOT / "tool" / "training.py"
 TRAINING_STATE = ROOT / "runtime" / "training"
+PORTAL_URL = "http://localhost:8080"
 
 
 @dataclass(frozen=True)
@@ -287,6 +289,20 @@ class AegisLauncher:
         database = "present" if self.training_database_exists() else "absent"
         self.console.info(f"Mode: {mode}; ephemeral training database: {database}.")
 
+    def open_corporate_portal(self) -> None:
+        self.console.info(f"Opening corporate portal: {PORTAL_URL}")
+        try:
+            opened = webbrowser.open(PORTAL_URL, new=2)
+        except (OSError, webbrowser.Error) as exc:
+            self.console.warning(f"Could not start a browser: {exc}")
+            opened = False
+        if opened:
+            self.console.success("Corporate portal opened in the default browser.")
+        else:
+            self.console.warning(
+                f"Browser launch was unavailable. Open {PORTAL_URL} manually."
+            )
+
     def reset_training_environment(self) -> None:
         if not self.console.confirm(
             "Reset session metadata and the synthetic SOC case, and recreate the ephemeral training database if it exists?"
@@ -407,6 +423,7 @@ class AegisLauncher:
             self.console.banner()
             options: list[tuple[str, Callable[[], None] | None]] = [
                 *[(mission.title, lambda m=mission: self.mission_menu(m)) for mission in MISSIONS.values()],
+                ("Open corporate web portal", self.open_corporate_portal),
                 ("Laboratory status", self.laboratory_status),
                 ("Enable training mode", self.enable_training),
                 ("Disable training mode", self.disable_training),
@@ -414,6 +431,7 @@ class AegisLauncher:
                 ("Documentation and help", self.documentation_menu),
                 ("Exit", None),
             ]
+            self.console.write(f"Corporate portal: {PORTAL_URL}", Palette.GREEN)
             self.console.write("\nMain menu", Palette.BOLD, Palette.BLUE)
             for index, (label, _) in enumerate(options, 1):
                 self.console.write(f"  {index:>2}. {label}")

@@ -141,10 +141,11 @@ class LauncherTests(unittest.TestCase):
         )
 
     def test_invalid_main_selection_then_exit(self):
-        launcher, runner, output, _ = self.make_launcher(["invalid", "11"])
+        launcher, runner, output, _ = self.make_launcher(["invalid", "12"])
         self.assertEqual(launcher.main_menu(), 0)
         self.assertEqual(runner.runs, [])
         self.assertIn("Invalid selection.", output.getvalue())
+        self.assertIn(aegis.PORTAL_URL, output.getvalue())
 
     def test_command_runner_handles_keyboard_interrupt(self):
         output = io.StringIO()
@@ -153,6 +154,22 @@ class LauncherTests(unittest.TestCase):
         with patch("aegis.subprocess.run", side_effect=KeyboardInterrupt):
             self.assertEqual(runner.run(["example"], interactive=True), 130)
         self.assertIn("Returning to the menu", output.getvalue())
+
+    def test_open_portal_uses_default_browser(self):
+        launcher, _, output, _ = self.make_launcher()
+        with patch("aegis.webbrowser.open", return_value=True) as opener:
+            launcher.open_corporate_portal()
+        opener.assert_called_once_with(aegis.PORTAL_URL, new=2)
+        self.assertIn("opened in the default browser", output.getvalue())
+
+    def test_open_portal_reports_manual_fallback(self):
+        launcher, _, output, _ = self.make_launcher()
+        with patch("aegis.webbrowser.open", return_value=False):
+            launcher.open_corporate_portal()
+        self.assertIn(
+            f"Open {aegis.PORTAL_URL} manually",
+            output.getvalue(),
+        )
 
 
 if __name__ == "__main__":

@@ -60,6 +60,12 @@ def assert_ownership():
         if c['Name'].lstrip('/') in NAMES or (c.get('Config',{}).get('Labels') or {}).get('com.docker.compose.project')==PROJECT:
             if not owned(c): raise RuntimeError('AIS name/project belongs to another checkout; refusing')
 
+def check_local_ports():
+    for port in (3000,8080):
+        with socket.socket() as sock:
+            try: sock.bind(('127.0.0.1',port))
+            except OSError: raise RuntimeError(f'Port 127.0.0.1:{port} is occupied')
+
 def preflight(fresh=False):
     for exe in ('docker','python3','git','tar','sha256sum','flock'):
         if not shutil.which(exe): raise RuntimeError('Missing prerequisite: '+exe)
@@ -89,9 +95,7 @@ def preflight(fresh=False):
                 dest=row.get('dst','default')
                 if dest!='default' and any(ipaddress.ip_network(dest,strict=False).overlaps(n) for n in SUBNETS):
                     raise RuntimeError('Host route overlaps an AIS subnet')
-        with socket.socket() as sock:
-            try: sock.bind(('127.0.0.1',3000))
-            except OSError: raise RuntimeError('Port 127.0.0.1:3000 is occupied')
+        check_local_ports()
     return True
 
 def secret_file(path):

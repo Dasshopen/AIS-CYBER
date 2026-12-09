@@ -34,6 +34,13 @@ def check_compose():
     }
     assert base["networks"]["management"]["internal"] is True
     assert base["services"]["grafana"]["ports"][0]["host_ip"] == "127.0.0.1"
+    portal_port = base["services"]["firewall"]["ports"][0]
+    assert portal_port["host_ip"] == "127.0.0.1"
+    assert portal_port["published"] == "8080"
+    assert portal_port["target"] == 8080
+    assert not base["services"]["dmz-web"].get("ports")
+    assert not base["services"]["internal-app"].get("ports")
+    assert not base["services"]["database"].get("ports")
     assert "api-token" in base["secrets"]
     assert all("/training/" not in str(volume)
                for volume in base["services"]["dmz-web"].get("volumes", []))
@@ -46,6 +53,21 @@ def check_compose():
     assert not database.get("ports")
     assert database["cap_drop"] == ["ALL"]
     assert "/var/lib/postgresql/data" in " ".join(database["tmpfs"])
+
+
+def check_portal():
+    portal = (ROOT / "infrastructure/dmz-web/index.html").read_text()
+    styles = (ROOT / "infrastructure/dmz-web/styles.css").read_text()
+    firewall = (ROOT / "infrastructure/firewall/nftables.conf").read_text()
+    for section in ("about", "activities", "suppliers", "contact"):
+        assert f'id="{section}"' in portal
+        assert f'href="#{section}"' in portal
+    assert 'name="viewport"' in portal
+    assert "@media (max-width: 680px)" in styles
+    assert "tcp dport 8080" in firewall
+    assert "dnat to 172.28.20.10:80" in firewall
+    assert "ct status dnat ip daddr 172.28.20.10" in firewall
+    assert "snat to 172.28.20.254" in firewall
 
 
 def check_generated_configuration():
@@ -90,6 +112,7 @@ def check_local_links():
 if __name__ == "__main__":
     try:
         check_compose()
+        check_portal()
         check_generated_configuration()
         check_exercises()
         check_local_links()

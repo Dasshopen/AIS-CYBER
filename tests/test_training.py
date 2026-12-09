@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock,patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tool'))
@@ -81,6 +81,14 @@ class InstallerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'token'; p.write_text('a'*64); p.chmod(0o600)
             with self.assertRaises(RuntimeError): aisctl.secret_file(p)
+
+    def test_required_local_ports_are_checked(self):
+        sock=MagicMock()
+        with patch.object(aisctl.socket,'socket',return_value=sock):
+            aisctl.check_local_ports()
+        binds=sock.__enter__.return_value.bind.call_args_list
+        self.assertEqual([item.args[0] for item in binds],[('127.0.0.1',3000),('127.0.0.1',8080)])
+
 
     def test_duplicate_env_rejected(self):
         with tempfile.TemporaryDirectory() as d:

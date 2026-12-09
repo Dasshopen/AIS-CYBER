@@ -9,8 +9,8 @@ training missions extend it without weakening the reference configuration.
 > migration are complete on the active local AIS instance. The employee API is
 > protected, all five player journeys and reset mechanisms were validated, and
 > the ten-container platform was returned to secure reference mode. Final
-> checks passed: 19 training/installer tests, 10 Flask tests, 11 interactive
-> launcher tests, 23 network controls, four Blackbox probes and a 108-file
+> checks passed: 20 training/installer tests, 10 Flask tests, 13 interactive
+> launcher tests, 23 network controls, four Blackbox probes and a 109-file
 > publication review with zero reported issues. A clean installation on a
 > separate Docker engine has not
 > been executed and is not claimed as validated.
@@ -35,6 +35,7 @@ Business priorities:
 ```mermaid
 flowchart LR
     P[Audit workstation<br/>EXTERNAL 172.28.10.10] -->|HTTP allowed| F[Stateful firewall<br/>default deny]
+    H[Local browser<br/>127.0.0.1:8080] -->|Host-only publish<br/>DNAT and filtering| F
     F --> W[Nginx portal<br/>DMZ 172.28.20.10]
     W -->|Application readiness| A[Flask service<br/>INTERNAL 172.28.30.10]
     A -->|SCRAM / least privilege| D[(PostgreSQL<br/>172.28.30.20)]
@@ -44,8 +45,11 @@ flowchart LR
 
 Six Docker networks separate EXTERNAL, DMZ, INTERNAL, MANAGEMENT,
 ADMIN-ACCESS and MONITORING-TRANSIT. The management network is internal.
-Grafana is the only host-published service and binds to
-`127.0.0.1:3000`.
+Grafana binds to `127.0.0.1:3000`. The corporate portal is also available
+locally at `http://localhost:8080`, but its host port terminates on the
+firewall container rather than Nginx. The firewall performs DNAT, applies its
+default-deny forwarding policy and preserves the stateful return path before
+traffic reaches the DMZ.
 
 | Component | Purpose |
 |---|---|
@@ -95,6 +99,8 @@ python3 tool/aisctl.py verify
 python3 aegis.py
 ```
 
+Open the corporate portal at `http://localhost:8080`.
+
 The first install command performs a dry preflight. The applied installation
 refuses an existing AIS instance, occupied port, overlapping subnet, existing
 `.env`, logs or volumes. It generates credentials without printing them.
@@ -114,9 +120,10 @@ Set the standard `NO_COLOR` environment variable to disable colors.
 
 The launcher delegates to the existing `tool/aisctl.py` and
 `tool/training.py` controls; it does not duplicate exercise logic. Mission
-shells use the real non-root player environment. Exercise 04 opens its
-dedicated networkless PostgreSQL training environment, while Exercises 03 and
-05 use their existing validators.
+shells use the real non-root player environment. Its **Open corporate web
+portal** option launches `http://localhost:8080` in the default browser.
+Exercise 04 opens its dedicated networkless PostgreSQL training environment,
+while Exercises 03 and 05 use their existing validators.
 
 The operator account must be able to run Docker commands. The launcher asks
 for confirmation before an action can recreate a service, change training
@@ -153,6 +160,13 @@ was then disabled and its temporary database was removed.
 Prometheus collects service metrics and Blackbox probes. Grafana provisions a
 17-panel dashboard and five alert rules. Loki and Alloy centralize Nginx,
 Flask, PostgreSQL and firewall logs.
+
+The institutional portal is the same responsive HTML/CSS site in both modes.
+Secure Mode exposes no training resource. Training Mode mounts the existing
+exercise-only Nginx fragment and static resources without changing the portal,
+API policy or network topology. Nginx itself has no published host port, and
+Flask and PostgreSQL remain unexposed.
+
 
 Backups cover PostgreSQL data and roles, versioned configuration, monitoring
 volumes and the encrypted `.env`. The API service token has a separate manual

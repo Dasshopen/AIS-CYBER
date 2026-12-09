@@ -7,8 +7,9 @@ are Linux and Windows 11 with Kali WSL2 plus Docker Desktop. Compatibility may
 only be claimed after validation on the named environment.
 
 The installer is for a fresh checkout. It deliberately refuses an existing
-AIS deployment, `.env`, logs, volumes, occupied Grafana port or overlapping
-Docker/host subnet. Use the controlled migration plan for an existing system.
+AIS deployment, `.env`, logs, volumes, occupied local service ports or
+overlapping Docker/host subnet. Use the controlled migration plan for an
+existing system.
 
 ## Prerequisites
 
@@ -16,7 +17,7 @@ Docker/host subnet. Use the controlled migration plan for an existing system.
 - Python 3, Git, `tar`, `sha256sum` and `flock`;
 - enough space for ten images and five persistent volumes;
 - unused Docker subnets `172.28.10.0/24` through `172.28.60.0/24`;
-- host address `127.0.0.1:3000` available.
+- host addresses `127.0.0.1:3000` and `127.0.0.1:8080` available.
 
 Docker administration is highly privileged. Only the operator runs the
 installer. Players never receive that access.

@@ -212,6 +212,8 @@ services:
       - NET_ADMIN
     sysctls:
       net.ipv4.ip_forward: "1"
+    ports:
+      - "127.0.0.1:8080:8080"
     security_opt:
       - no-new-privileges:true
     networks:
