@@ -101,6 +101,21 @@ python3 aegis.py
 
 Open the corporate portal at `http://localhost:8080`.
 
+### Grafana access
+
+Open [http://localhost:3000](http://localhost:3000) and sign in with:
+
+- Username: `ais_admin`
+- Password: automatically generated during installation.
+
+Retrieve the generated password locally:
+
+```bash
+grep '^GRAFANA_ADMIN_PASSWORD=' .env
+```
+
+Never share or commit your generated credentials.
+
 The first install command performs a dry preflight. The applied installation
 refuses an existing AIS instance, occupied port, overlapping subnet, existing
 `.env`, logs or volumes. It generates credentials without printing them.

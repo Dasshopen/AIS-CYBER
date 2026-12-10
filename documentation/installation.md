@@ -44,6 +44,21 @@ applied command:
 Credentials are not printed. If an installation fails after creating local
 state, investigate it; do not delete volumes or rerun blindly.
 
+## Grafana access
+
+Open [http://localhost:3000](http://localhost:3000) and sign in with:
+
+- Username: `ais_admin`
+- Password: automatically generated during installation.
+
+Retrieve the generated password locally:
+
+```bash
+grep '^GRAFANA_ADMIN_PASSWORD=' .env
+```
+
+Never share or commit your generated credentials.
+
 ## PostgreSQL bootstrap
 
 For an empty database volume, the official PostgreSQL entrypoint runs
