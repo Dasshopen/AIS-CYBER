@@ -304,6 +304,8 @@ D'autres jeux existent, y compris avec horodatages postérieurs ; ils n'ont pas 
 - `DatasourceNoData` : alertes disponibilité séparées.
 - Auth DB : essais depuis le vrai Flask avec `psycopg2`.
 - Nmap filtré : tentative `-T4 --max-retries 0 --min-rate 1000`, toujours interrompue.
+- Correction Nmap: DNS resolution caused long delays because DNS is intentionally
+  filtered. Adding `-n` allowed the player to discover TCP/80 without unblocking DNS.
 
 ### 12. Blocage Daybreak Blue
 
@@ -313,11 +315,15 @@ Une commande WSL de contrôle des capacités a été refusée une fois avant ex�
 
 ```bash
 docker compose exec -T --user player audit-workstation \
-  nmap -sT -Pn -T4 --max-retries 0 --min-rate 1000 \
+  nmap -sT -Pn -n -T4 --max-retries 0 --min-rate 1000 \
   --open -p 1-10000 172.28.20.10
 ```
 
 Lancées par `work/test_exercises_01_02.sh`, la session n'a pas produit de résultat final. À la demande de passation, elle a été arrêtée par `Ctrl-C`, code 1. Aucun flag ; exercice 01 non validé.
+
+The command shown above was corrected after the historical interruption. On
+December 9, 2026, the non-root player scan with `-n` discovered TCP/80 in
+10.16 seconds. DNS filtering remained unchanged.
 
 ### 14. Prochaines étapes exactes
 

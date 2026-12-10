@@ -63,6 +63,17 @@ for SERVICE in audit-workstation dmz-web internal-app database firewall; do
 done
 
 # Public portal and public API policy (post-migration only).
+LOCAL_PORTAL=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8080/)
+LOCAL_READY=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8080/health/ready)
+LOCAL_API=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 http://127.0.0.1:8080/api/employees)
+if [ "$LOCAL_PORTAL" = 200 ] &&
+   [ "$LOCAL_READY" = 403 ] &&
+   [ "$LOCAL_API" = 403 ]; then
+    pass "Local portal flow separated from monitoring readiness"
+else
+    fail "Expected local portal/readiness/API statuses 200/403/403; got $LOCAL_PORTAL/$LOCAL_READY/$LOCAL_API"
+fi
+
 if docker compose exec -T --user player audit-workstation curl -fsS --max-time 10 http://172.28.20.10/ >/dev/null; then
     pass "Public corporate portal available"
 else

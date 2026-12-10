@@ -10,7 +10,7 @@ training missions extend it without weakening the reference configuration.
 > protected, all five player journeys and reset mechanisms were validated, and
 > the ten-container platform was returned to secure reference mode. Final
 > checks passed: 20 training/installer tests, 10 Flask tests, 13 interactive
-> launcher tests, 23 network controls, four Blackbox probes and a 109-file
+> launcher tests, 24 network controls, four Blackbox probes and a 109-file
 > publication review with zero reported issues. A clean installation on a
 > separate Docker engine has not
 > been executed and is not claimed as validated.

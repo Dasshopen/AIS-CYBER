@@ -212,6 +212,22 @@ SOC player journey exposed the missing runtime tool. The 10 Flask tests used
 the application image only for dependencies and did not access operational
 volumes or networks.
 
+## Post-portal access correction
+
+The December 9, 2026 regression review found that local portal traffic and
+Blackbox readiness traffic shared the same Nginx-visible SNAT address. The
+firewall now uses reserved DMZ alias `172.28.20.253/32` for local-browser
+traffic while Blackbox retains `172.28.20.254`. Nginx continues to authorize
+only the Blackbox identity for `/health/ready`.
+
+Executed results: local portal HTTP 200, local readiness HTTP 403, local
+employee API HTTP 403, Blackbox readiness HTTP 200, four of four current
+probes successful, and 24 of 24 network controls successful. The secure mode
+was restored after validation.
+
+The Exercise 01 Nmap guidance now uses `-n` because DNS is intentionally
+filtered; the option prevents resolver delays without changing DNS policy.
+
 ## Tests not executed
 
 - A complete clean installation from a fresh checkout on an independent Docker

@@ -47,10 +47,13 @@ Windows or Kali WSL2 browser
 ```
 
 The dedicated forwarding rule requires conntrack DNAT status and the exact
-Nginx destination and port. Postrouting SNAT to the DMZ firewall address keeps
-the reverse path inside the stateful firewall when Docker selects a DMZ
-endpoint for the published port. The host binding is loopback-only and is not
-an Internet exposure.
+Nginx destination and port. The firewall assigns secondary DMZ address
+`172.28.20.253/32` to the interface that owns `172.28.20.0/24` and uses it
+only as the local-browser SNAT identity. Blackbox keeps its existing
+`172.28.20.254` SNAT identity. Nginx allows only `.254` on
+`/health/ready`, so local-browser requests are denied while the monitoring
+probe remains authorized. Both return paths remain inside conntrack. The host
+binding is loopback-only and is not an Internet exposure.
 
 
 ## 5. Security Principles
@@ -60,7 +63,8 @@ an Internet exposure.
 - local browser access limited to firewall-published TCP/8080 and DNAT to Nginx;
 - Nginx access to Flask TCP/5000;
 - restricted Blackbox HTTP and TCP probes;
-- SNAT limited to approved monitoring probes;
+- source-specific SNAT limited to the local portal and approved monitoring
+  probes;
 - no default route and blocked Docker gateways on hardened services;
 - NFLOG records denied forwarded traffic subject to rate limiting.
 
@@ -78,6 +82,11 @@ The Phase D deployment passed all 23 controls in the current hardening script.
 Portal validation additionally confirmed HTTP 200 from Windows and Kali WSL2,
 non-zero nftables DNAT, FORWARD and SNAT counters, public API denial, and four
 successful Blackbox probes.
+
+The post-portal correction added a dedicated local-flow readiness denial and
+raised the current hardening suite to 24 controls. Actual results were 24/24,
+with local statuses 200/403/403 for portal/readiness/API, Blackbox readiness
+HTTP 200 and all four probes successful.
 
 Secure Mode and Training Mode returned identical portal and stylesheet
 SHA-256 values. Secure Mode returned 404 for the training paths and exposed no

@@ -59,6 +59,8 @@ def check_portal():
     portal = (ROOT / "infrastructure/dmz-web/index.html").read_text()
     styles = (ROOT / "infrastructure/dmz-web/styles.css").read_text()
     firewall = (ROOT / "infrastructure/firewall/nftables.conf").read_text()
+    firewall_entrypoint = (ROOT / "infrastructure/firewall/entrypoint.sh").read_text()
+    nginx = (ROOT / "infrastructure/dmz-web/nginx.conf").read_text()
     for section in ("about", "activities", "suppliers", "contact"):
         assert f'id="{section}"' in portal
         assert f'href="#{section}"' in portal
@@ -67,7 +69,14 @@ def check_portal():
     assert "tcp dport 8080" in firewall
     assert "dnat to 172.28.20.10:80" in firewall
     assert "ct status dnat ip daddr 172.28.20.10" in firewall
-    assert "snat to 172.28.20.254" in firewall
+    assert "ct status dnat ip daddr 172.28.20.10 tcp dport 80 counter snat to 172.28.20.253" in firewall
+    assert (
+        "ip saddr 172.28.60.50 ip daddr 172.28.20.10 tcp dport 80 "
+        "counter snat to 172.28.20.254"
+    ) in firewall
+    assert "route show 172.28.20.0/24" in firewall_entrypoint
+    assert "ip address replace 172.28.20.253/32" in firewall_entrypoint
+    assert "allow 172.28.20.254;" in nginx and "deny all;" in nginx
 
 
 def check_generated_configuration():
