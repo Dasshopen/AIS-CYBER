@@ -5,15 +5,10 @@ Industries**, an industrial engineering SME with about 50 employees. The
 secured information system is the primary product. Five optional professional
 training missions extend it without weakening the reference configuration.
 
-> **Project status:** Phase C implementation and the authorized Phase D
-> migration are complete on the active local AIS instance. The employee API is
-> protected, all five player journeys and reset mechanisms were validated, and
-> the ten-container platform was returned to secure reference mode. Final
-> checks passed: 20 training/installer tests, 10 Flask tests, 13 interactive
-> launcher tests, 24 network controls, four Blackbox probes and a 109-file
-> publication review with zero reported issues. A clean installation on a
-> separate Docker engine has not
-> been executed and is not claimed as validated.
+> **Project status:** Feature-complete for local use. A fresh installation from
+> this GitHub repository was validated on the same Docker engine with empty
+> volumes. Installation on a separate, independent Docker engine has not been
+> tested and is not claimed as validated.
 
 ## Business context
 
@@ -28,7 +23,7 @@ Business priorities:
 - integrity of business data and infrastructure configuration;
 - availability, monitoring and incident investigation;
 - a 24-hour recovery point objective and a 30-minute recovery time target;
-- documented limitations and evidence suitable for an AIS professional review.
+- documented operations, limitations and auditable security evidence.
 
 ## Architecture
 
@@ -72,10 +67,8 @@ configuration mounts.
 The public portal does not proxy employee records. Direct API access requires a
 service token in addition to PostgreSQL credentials. This token is a
 service-to-service control, not a complete employee identity-management
-system. The migrated instance rejected public employee API requests, rejected
-missing and incorrect internal tokens, and returned the five preserved
-fictional employee records only with the valid service token. Readiness
-responses expose status only, not employee data.
+system. Public employee API requests and invalid internal tokens are rejected;
+readiness responses expose status only, not employee data.
 
 Internal HTTP traffic is not encrypted in V1 and remains a documented residual
 risk.
@@ -91,7 +84,7 @@ Docker Compose; Python 3; Git; `tar`, `sha256sum` and `flock`.
 `aegis.py` is the recommended entry point after installation:
 
 ```bash
-git clone <repository-url> AIS
+git clone https://github.com/Dasshopen/AIS-CYBER.git AIS
 cd AIS
 python3 tool/aisctl.py install
 python3 tool/aisctl.py install --apply
@@ -122,9 +115,9 @@ refuses an existing AIS instance, occupied port, overlapping subnet, existing
 Read the complete [installation guide](documentation/installation.md) before
 deployment.
 
-The installer and Compose contracts are statically and unit tested, but the
-complete clean-install workflow against a separate, empty Docker engine and
-fresh PostgreSQL volume has not been executed.
+The clean-install workflow was successfully executed from GitHub on the same
+Docker engine with fresh volumes. It has not yet been tested on a separate,
+independent Docker engine.
 
 ### Interactive launcher
 
@@ -154,7 +147,7 @@ available directly.
 Training is operator-controlled and optional. Players receive no Docker socket,
 sudo access, firewall administration or production credentials.
 
-| Mission | Difficulty | Main skill | Phase D result |
+| Mission | Difficulty | Main skill | Status |
 |---|---|---|---|
 | [Network reconnaissance](exercises/01-network-reconnaissance/README.md) | Easy | Service discovery and HTTP evidence | PASS |
 | [Hidden corporate portal](exercises/02-hidden-corporate-portal/README.md) | Easy | Authorized web enumeration | PASS |
@@ -167,8 +160,9 @@ and an original `AIS{...}` flag. Source readers can see solutions; the flags
 reward the technical journey rather than competitive secrecy.
 
 All five missions were executed from the intended non-root player context.
-Their flags, validators and scoped reset mechanisms were verified. Training
-was then disabled and its temporary database was removed.
+Their flags, validators and scoped reset mechanisms were verified. Validation
+also confirmed that the platform can return to Secure Mode without temporary
+training resources.
 
 ## Monitoring and recovery
 
@@ -188,21 +182,20 @@ volumes and the encrypted `.env`. The API service token has a separate manual
 encrypted-backup command. Existing systemd schedules are optional host
 integration and are not installed or changed automatically.
 
-The authorized migration preserved the PostgreSQL fingerprint and existing
-five employee records. Pre-migration and post-migration backups passed their
-SHA-256 checks. These backups remain local; no off-site copy was validated.
+Backup and restore procedures include SHA-256 integrity verification. Backups
+remain local; no off-site copy has been validated.
 
 ## Validation status
 
-The active local instance passed the migration, API access-control, logging,
-alerting, availability, backup-integrity and training checks recorded in the
-[validation report](documentation/validation.md). The platform is currently in
-secure reference mode with ten running containers, four successful Blackbox
-probes and no training mounts or temporary training database.
+The recorded validation covers API access control, network filtering, logging,
+alerting, availability, backup integrity, all five missions and their reset
+mechanisms. The four Blackbox probes and the controlled return to Secure Mode
+were also validated.
 
-Executed evidence and source-only checks are identified separately in the
-validation report. In particular, successful operational validation of the
-existing instance does not prove a clean deployment on a second engine.
+A reinstall from GitHub with fresh volumes succeeded on the same Docker engine.
+Deployment on a separate, independent engine remains untested. The
+[validation report](documentation/validation.md) distinguishes executed tests
+from source-only reviews.
 
 ## Documentation
 
@@ -211,15 +204,14 @@ existing instance does not prove a clean deployment on a second engine.
 - [Network architecture](documentation/network-architecture.md)
 - [Monitoring architecture](documentation/monitoring-architecture.md)
 - [Backup and recovery](documentation/backup-and-recovery.md)
-- [Controlled migration and rollback](documentation/migration-plan.md)
 - [Validation record](documentation/validation.md)
 - [Contribution guide](CONTRIBUTING.md) and [security policy](SECURITY.md)
-- [Phase C/D handover and history](documentation/handover.md)
 
 ## Remaining limitations
 
-- A complete clean installation, empty-volume bootstrap and uninstall cycle
-  have not been executed on an independent Docker engine.
+- Installation from GitHub with fresh volumes was validated only on the same
+  Docker engine; an independent engine and its full uninstall cycle remain
+  untested.
 - Service-to-service HTTP traffic is not encrypted.
 - Flask and PostgreSQL share the INTERNAL network; their traffic does not cross
   the inter-zone firewall and therefore relies on SCRAM, `pg_hba.conf` and
@@ -232,15 +224,13 @@ existing instance does not prove a clean deployment on a second engine.
 
 ## Roadmap
 
-1. Validate a clean installation, fresh PostgreSQL bootstrap and retained-volume
-   uninstall on an independent Docker engine.
-2. Design and test authenticated transport encryption for internal HTTP.
-3. Evaluate separating Flask and PostgreSQL into distinct filtered zones.
-4. Add an operator-controlled off-site backup copy and perform a timed full
-   recovery exercise to measure the global RTO.
-5. Complete release-time SBOM, third-party license and manual secret review.
-6. Add future missions only when they serve a defined Aegis Industries need
-   without weakening secure reference mode.
+1. Validate installation, uninstall and recovery on an independent Docker
+   engine.
+2. Evaluate authenticated encryption for internal HTTP and stronger isolation
+   between Flask and PostgreSQL.
+3. Add an operator-controlled off-site backup and measure the global recovery
+   time.
+4. Maintain release-time SBOM, license and secret reviews.
 
 ## Authorized use
 
