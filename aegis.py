@@ -399,8 +399,6 @@ class AegisLauncher:
     def documentation_menu(self) -> None:
         documents = [
             ("Project README", ROOT / "README.md"),
-            ("Operations guide", ROOT / "documentation" / "operations.md"),
-            ("Validation record", ROOT / "documentation" / "validation.md"),
             ("Exercise index", ROOT / "exercises" / "README.md"),
         ]
         while True:

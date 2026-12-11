@@ -24,7 +24,6 @@ tar \
     compose.yaml \
     infrastructure \
     security \
-    documentation \
     exercises \
     training \
     tool \
@@ -33,8 +32,6 @@ tar \
     .gitignore \
     .env.example \
     compose.training.yaml \
-    CONTRIBUTING.md \
-    SECURITY.md \
     LICENSE \
     THIRD_PARTY_NOTICES.md
 

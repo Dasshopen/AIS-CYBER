@@ -10,4 +10,4 @@ This is an optional extension to the secured company infrastructure, not an inde
 | [04 - Database security](04-database-security/README.md) | Easy-intermediate | 35-45 min |
 | [05 - Incident investigation](05-incident-investigation/README.md) | Intermediate | 45-60 min |
 
-Read statements before hints; solutions contain spoilers. One player/session at a time. Operators prepare access; players never need Docker privileges or administrative credentials. See the [operator guide](../documentation/operations.md).
+Read statements before hints; solutions contain spoilers. One player/session at a time. Operators prepare access; players never need Docker privileges or administrative credentials. Open the operator console with `python3 aegis.py`.

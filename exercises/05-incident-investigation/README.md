@@ -36,7 +36,7 @@ One original flag uses the format `AIS{meaningful_flag_name}`. Discover it throu
 
 ## Validation and reset
 
-Follow the operator instructions in [operations](../../documentation/operations.md). Exercises 01 and 02 use static resources; 03 resets session metadata only; 04 recreates only its temporary database; 05 regenerates only synthetic files. Never reset reference volumes or delete real logs.
+Use the operator console (`python3 aegis.py`) for mission reset. Exercises 01 and 02 use static resources; 03 resets session metadata only; 04 recreates only its temporary database; 05 regenerates only synthetic files. Never reset reference volumes or delete real logs.
 
 ## Help and acquired skills
 
