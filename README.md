@@ -28,4 +28,9 @@ python3 aegis.py
 Validated on the existing local deployment. A fresh install on an independent
 Docker engine remains unverified. Internal HTTP is unencrypted.
 
+## Optional AWS deployment
+
+For the validated AWS deployment using Terraform, EC2, Docker Compose and Systems Manager, see the [AWS deployment guide](cloud/terraform/README.md).
+
+
 [MIT license](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
