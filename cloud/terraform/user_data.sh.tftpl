@@ -1,0 +1,40 @@
+#!/bin/bash
+
+set -euo pipefail
+umask 027
+
+exec > >(tee -a /var/log/aegis-bootstrap.log) 2>&1
+
+echo "Aegis bootstrap started at $(date --iso-8601=seconds)"
+
+export DEBIAN_FRONTEND=noninteractive
+
+apt-get update
+apt-get install -y docker.io docker-compose-v2 git python3
+
+systemctl enable --now docker
+
+if ! swapon --show | grep -q '^/swapfile'; then
+  fallocate -l 2G /swapfile
+  chmod 600 /swapfile
+  mkswap /swapfile
+  swapon /swapfile
+  grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+if command -v snap >/dev/null 2>&1; then
+  snap list amazon-ssm-agent >/dev/null 2>&1 || snap install amazon-ssm-agent --classic
+  systemctl enable --now snap.amazon-ssm-agent.amazon-ssm-agent.service
+fi
+
+git clone --branch "${repository_ref}" --depth 1 "${repository_url}" /opt/aegis
+cd /opt/aegis
+
+python3 tool/aisctl.py install
+python3 tool/aisctl.py install --apply
+python3 tool/aisctl.py verify | tee /var/log/aegis-verify.log
+
+touch /var/lib/aegis-bootstrap.complete
+chmod 600 /var/lib/aegis-bootstrap.complete
+
+echo "Aegis bootstrap completed at $(date --iso-8601=seconds)"
